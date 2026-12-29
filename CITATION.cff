@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Customer Story Writer Agent"
+abstract: "Customer Story Writer Agent is a free, open-source AI agent skill. It turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/customer-story-writer-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "AI case study writer"
+  - "customer story template"
+  - "anonymised testimonial"
+  - "customer interview to case study"
+  - "case study approval"
+  - "B2B case study"
+  - "pending figures rule"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "Claude Code skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"
