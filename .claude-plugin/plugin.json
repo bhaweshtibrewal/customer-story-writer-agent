@@ -1,7 +1,7 @@
 {
   "name": "customer-story-writer-agent",
   "description": "Use when you want to turn a customer questionnaire or interview into a case study, make a testimonial from kind words a customer sent in chat, anonymise a story so nobody can tell who the customer is, check whether a case study is ready to publish or draft the consent email. Writes the story in a fixed shape and marks a figure the customer has not confirmed as pending. Checks the draft for names from your never-print list, emails, phone numbers and exact money amounts. Calls nothing publishable until the customer's written yes names the exact version. Not for the wording of a launch note (use communications-manager-agent) or for checking a claim against its source (use fact-checker-agent).",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
