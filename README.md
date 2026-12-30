@@ -1,25 +1,84 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner-light.png" alt="Customer Story Writer Agent: Turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
+  <img src="assets/header-light.png" alt="Customer Story Writer Agent: Turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Customer Story Writer Agent: AI case study writer
 
-[![license: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3B82F6?style=flat-square)](LICENSE) [![version: 0.1.0](https://img.shields.io/badge/version-0.1.0-8B5CF6?style=flat-square)](CHANGELOG.md) [![Checks](https://img.shields.io/github/actions/workflow/status/bhaweshtibrewal/customer-story-writer-agent/check.yml?style=flat-square&label=checks)](https://github.com/bhaweshtibrewal/customer-story-writer-agent/actions/workflows/check.yml) [![GitHub stars](https://img.shields.io/github/stars/bhaweshtibrewal/customer-story-writer-agent?style=flat-square&logo=github&color=E8B25B)](https://github.com/bhaweshtibrewal/customer-story-writer-agent/stargazers) [![Last commit](https://img.shields.io/github/last-commit/bhaweshtibrewal/customer-story-writer-agent?style=flat-square&color=10B981)](https://github.com/bhaweshtibrewal/customer-story-writer-agent/commits/main) [![format: Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-F97316?style=flat-square)](skills/customer-story-writer-agent/SKILL.md)
+<h3>Turn a customer's kind words into a story nobody can trace back to them.</h3>
 
-**Works with**
+Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-![Claude Code](https://img.shields.io/badge/Claude%20Code-D97757?style=flat-square&logo=claude&logoColor=white) ![ChatGPT](https://img.shields.io/badge/ChatGPT-10A37F?style=flat-square&logo=openai&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white) ![Codex](https://img.shields.io/badge/Codex-111111?style=flat-square&logo=openai&logoColor=white) ![Cursor](https://img.shields.io/badge/Cursor-000000?style=flat-square&logo=cursor&logoColor=white) ![GitHub Copilot](https://img.shields.io/badge/GitHub%20Copilot-24292F?style=flat-square&logo=githubcopilot&logoColor=white)
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.2.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/customer-story-writer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
-[Install](#quick-install) · [MCP](#use-it-over-mcp) · [What it does](#what-it-does) · [First run](#first-run) · [Use it with](#use-it-with) · [Examples](#example-prompts) · [When to use it](#when-to-use-it) · [All crew members](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [Connect with Bhawesh](#about-the-maker)
+<h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">All 115 AI agents</a></h3>
+
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of story_check.py: a draft with a name, an email and an amount is refused, then a clean rewrite waits for a yes that covers its version." width="100%"></picture></p>
 
 </div>
 
 **Customer Story Writer Agent** is a free, open-source AI agent skill. It turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+## What it does
+
+<h3>Names are caught and not printed</h3>
+
+<img align="right" src="assets/row-1.svg" alt="Names are caught and not printed: a captured run" width="470">
+
+A name from your never-print list is flagged but masked in the report, so the check does not leak it.
+
+<br clear="all">
+
+<h3>A yes covers one version</h3>
+
+<img align="right" src="assets/row-2.svg" alt="A yes covers one version: a captured run" width="470">
+
+If you reword the story after the customer agreed, it goes back to not publishable.
+
+<br clear="all">
+
+<h3>A consent request that says what happens</h3>
+
+<img align="right" src="assets/row-3.svg" alt="A consent request that says what happens: quoted from the worked example" width="470">
+
+It lists the places, the period and how to withdraw, so the customer knows what they agree to.
+
+<br clear="all">
+
+**What it won't do:** the wording of a launch note (use the [Communications Manager Agent](https://github.com/bhaweshtibrewal/communications-manager-agent)) or checking a claim against its source (use the [Fact Checker Agent](https://github.com/bhaweshtibrewal/fact-checker-agent)).
+
+<details>
+<summary><b>Everything it does, in full</b></summary>
+
+1. Collects the interview, questionnaire or feedback. Notes what the customer has agreed to so far.
+2. Picks a shape: a case study (intro, problem, challenge, solution, outcome, optional growth), a short quote or a video testimonial.
+3. Anonymises by default and marks every unconfirmed figure `[PENDING]`.
+4. Checks the draft (`scripts/story_check.py`) for names from a private list, contact details, exact amounts and pending markers.
+5. Refuses to call it publishable until a written consent record names the exact version.
+6. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/customer-story-writer-agent.md`, detects what
+   it can and asks at most 5 questions with defaults (never a secret, never over your edits).
+
+The script uses only the Python standard library. It drafts and checks. A person sends the consent request and publishes. Run the tests with `python3 tests/run_all.py`.
+
+</details>
+
+<details>
+<summary><b>Repeat the runs on this page</b></summary>
+
+Every terminal on this page is a captured run of the files in this repo. Nothing in it was edited, long lines are only
+wrapped. To repeat them:
+
+```bash
+git clone https://github.com/bhaweshtibrewal/customer-story-writer-agent
+cd customer-story-writer-agent/examples
+python3 ../skills/customer-story-writer-agent/scripts/story_check.py draft.md --never never.txt --consent consent-v1.json
+python3 ../skills/customer-story-writer-agent/scripts/story_check.py final.md --never never.txt --consent consent-v1.json
+python3 ../skills/customer-story-writer-agent/scripts/story_check.py final.md --never never.txt --consent consent-v2.json
+```
+
+</details>
 
 ## Quick install
 
@@ -45,17 +104,8 @@ claude mcp add crew -- npx -y bhaweshtibrewal-crew
 
 Setup lines for other clients are in the [MCP server README](https://github.com/bhaweshtibrewal/bhaweshtibrewal-crew#readme).
 
-## What it does
-
-1. Collects the interview, questionnaire or feedback. Notes what the customer has agreed to so far.
-2. Picks a shape: a case study (intro, problem, challenge, solution, outcome, optional growth), a short quote or a video testimonial.
-3. Anonymises by default and marks every unconfirmed figure `[PENDING]`.
-4. Checks the draft (`scripts/story_check.py`) for names from a private list, contact details, exact amounts and pending markers.
-5. Refuses to call it publishable until a written consent record names the exact version.
-6. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/customer-story-writer-agent.md`, detects what
-   it can and asks at most 5 questions with defaults (never a secret, never over your edits).
-
-The script uses only the Python standard library. It drafts and checks. A person sends the consent request and publishes. Run the tests with `python3 tests/run_all.py`.
+<details>
+<summary><b>First run, how it works and the rules it follows</b></summary>
 
 ## First run
 
@@ -64,24 +114,6 @@ Install it and ask for a task. The first time, it looks for `.crew/profile.md` (
 project, asks at most 5 short questions with a default for each and shows what it will save before saving it. Say
 "skip" to use the defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a
 secret (only the name of an environment variable) and never overwrites a line you edited.
-
-## When to use it
-
-The skill loads when a request looks like one of these:
-
-- "Turn this customer questionnaire into a case study."
-- "A customer sent us kind words in chat. Make it a testimonial we can use."
-- "Anonymise this story so nobody can tell who the customer is."
-- "Is this case study ready to publish?"
-- "Draft the consent email for this testimonial."
-
-## Example prompts
-
-```text
-Here are a customer's questionnaire answers. Write an anonymised case study and list every figure we still need to confirm.
-
-A customer praised us in a chat message. Turn it into a testimonial and draft the consent email.
-```
 
 ## How it works
 
@@ -104,13 +136,41 @@ From `SKILL.md`, word for word:
 - Personal contact details never appear in a published asset.
 - Claims about results, law or guarantees are drafts for a human reviewer.
 
+</details>
+
+<details>
+<summary><b>When to use it and example prompts</b></summary>
+
+## When to use it
+
+The skill loads when a request looks like one of these:
+
+- "Turn this customer questionnaire into a case study."
+- "A customer sent us kind words in chat. Make it a testimonial we can use."
+- "Anonymise this story so nobody can tell who the customer is."
+- "Is this case study ready to publish?"
+- "Draft the consent email for this testimonial."
+
+## Example prompts
+
+```text
+Here are a customer's questionnaire answers. Write an anonymised case study and list every figure we still need to confirm.
+
+A customer praised us in a chat message. Turn it into a testimonial and draft the consent email.
+```
+
+</details>
+
+<details>
+<summary><b>Use it with Claude, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents</b></summary>
+
 ## Use it with
 
 Customer Story Writer Agent is one folder in the open Agent Skills format (`skills/customer-story-writer-agent/SKILL.md`), so any agent that loads that format can use it as a skill. The routes below follow each tool's own docs. This repo's CI checks the format with the Agent Skills validator.
 
 | Where | How to add it | Docs |
 |---|---|---|
-| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/xtarvrse-skills` then `/plugin install customer-story-writer-agent@xtarvrse-skills` or copy `skills/customer-story-writer-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | Run `/plugin marketplace add bhaweshtibrewal/ai-agents` then `/plugin install customer-story-writer-agent@bhaweshtibrewal` or copy `skills/customer-story-writer-agent/` into `~/.claude/skills/` | [Skills](https://code.claude.com/docs/en/skills) |
 | Claude apps (web, desktop, mobile) | Zip `skills/customer-story-writer-agent/` and upload it as a skill, with code execution on | [Using skills](https://support.claude.com/en/articles/12512180-using-skills-in-claude) |
 | Claude API | Upload the folder with the Skills API (`/v1/skills`) | [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) |
 | ChatGPT (Business, Enterprise, Healthcare and Edu) | Skills, then Add, then Upload from your computer | [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) |
@@ -133,15 +193,20 @@ mkdir -p ~/.agents/skills && cp -R customer-story-writer-agent/skills/customer-s
 
 Helper scripts run only where the agent can run code. The Gemini app and the Claude API give them no internet access.
 
+</details>
+
+<details>
+<summary><b>FAQ</b></summary>
+
 ## FAQ
 
 ### What is Customer Story Writer Agent?
 
-Customer Story Writer Agent is a free, open-source AI agent skill published as part of Xtarvrse Skills. It turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version.
+Customer Story Writer Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version.
 
 ### Is Customer Story Writer Agent a Claude skill?
 
-Yes. Customer Story Writer Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the Xtarvrse marketplace.
+Yes. Customer Story Writer Agent is a Claude skill in the open Agent Skills format: Claude Code, the Claude apps and the Claude API all load `SKILL.md` folders. It also installs as a Claude Code plugin from the crew marketplace.
 
 ### Does Customer Story Writer Agent work with ChatGPT and Gemini?
 
@@ -163,13 +228,18 @@ Run `npx skills add bhaweshtibrewal/customer-story-writer-agent`. The other rout
 
 Yes. It is licensed under Apache-2.0, so it can be used, changed and shared, in commercial work too.
 
+</details>
+
+<details>
+<summary><b>Every install route</b></summary>
+
 ## Install
 
-### 1. From the Xtarvrse marketplace (all skills)
+### 1. From the crew marketplace (all agents)
 
 ```text
-/plugin marketplace add bhaweshtibrewal/xtarvrse-skills
-/plugin install customer-story-writer-agent@xtarvrse-skills
+/plugin marketplace add bhaweshtibrewal/ai-agents
+/plugin install customer-story-writer-agent@bhaweshtibrewal
 ```
 
 ### 2. From this repo alone
@@ -201,6 +271,11 @@ tool is under [Use it with](#use-it-with). An agent that does not load skills ca
 
 Installer commands change between versions. If one fails, check it against your tool's docs.
 
+</details>
+
+<details>
+<summary><b>Repo layout and checks</b></summary>
+
 ## Repo layout
 
 ```text
@@ -214,7 +289,7 @@ tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/marketplace.json   single-plugin marketplace
 .github/workflows/check.yml       CI: lint, skill format check, gitleaks
 CHANGELOG.md                      release notes
-assets/                           banner and social preview images
+assets/                           header, demo and social preview images
 llms.txt                          a short map of this repo for coding agents
 CITATION.cff                      how to cite this repo
 .github/repo-meta.json            GitHub description and topics
@@ -231,6 +306,8 @@ pip install skills-ref && agentskills validate skills/customer-story-writer-agen
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
 
 ## About the maker
 
@@ -250,4 +327,4 @@ Apache License 2.0. See `LICENSE` and `NOTICE`. To cite this repo, use `CITATION
 
 Customer Story Writer Agent, Copyright 2026 Bhawesh Tibrewal.
 
-> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/xtarvrse-skills) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)
+> **See all 115 AI agents in Bhawesh Tibrewal's AI Crew:** [the crew hub](https://github.com/bhaweshtibrewal/ai-agents) · [the website with every agent](https://bhaweshtibrewal.com/ai-agents/)

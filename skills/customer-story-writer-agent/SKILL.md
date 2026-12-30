@@ -1,13 +1,13 @@
 ---
 name: customer-story-writer-agent
 description: >-
-  Turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version.
+  Use when you want to turn a customer questionnaire or interview into a case study, make a testimonial from kind words a customer sent in chat, anonymise a story so nobody can tell who the customer is, check whether a case study is ready to publish or draft the consent email. Writes the story in a fixed shape and marks a figure the customer has not confirmed as pending. Checks the draft for names from your never-print list, emails, phone numbers and exact money amounts. Calls nothing publishable until the customer's written yes names the exact version. Not for the wording of a launch note (use communications-manager-agent) or for checking a claim against its source (use fact-checker-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/customer-story-writer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Customer Story Writer Agent
@@ -142,8 +142,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `customer-story-writer-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/customer-story-writer-agent and opens a pull request that adds the
-  text to `skills/customer-story-writer-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/customer-story-writer-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
