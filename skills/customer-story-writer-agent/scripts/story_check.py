@@ -147,6 +147,8 @@ def fits(m, row):
     if v is None or a is None:
         return ""
     if percent and row["unit"] != "%":
+        if pct is not None and -100 < pct <= -99.5 and v in (99, 100):
+            return "the change" if v == 99 else ""  # something is left, so it is not all gone
         return "the change" if pct is not None and v in (round(abs(pct)), round(abs(pct), 1)) else ""
     if m["unit"] and not percent:
         return "the ratio" if b and a and any(v in (round(q), round(q, 1)) for q in (a / b, b / a)) else ""
@@ -220,7 +222,7 @@ def main(argv=None):
         if not text.strip():
             raise ValueError(f"the draft {a.draft} is empty")
         never = read_never(a.never) if a.never else None
-        proof = [dict(proof_sheet.judge(r), unit=r.get("unit", "")) for r in proof_sheet.read(a.proof)] if a.proof else None
+        proof = [proof_sheet.judge(r) for r in proof_sheet.read(a.proof)] if a.proof else None
         consent = json.loads(read_text(a.consent)) if a.consent else None
         if consent is not None and not isinstance(consent, dict):
             raise ValueError(f"{a.consent} is not one consent record")

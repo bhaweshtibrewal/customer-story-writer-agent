@@ -12,7 +12,8 @@ Columns: measure, unit, before, after, days_before, days_after, how_known, confi
   confirmed    the date of their written yes to this number, as 2026-12-31. Empty means pending
 
 What it does not see: whether a number is true, whether your product was the reason and which currency is meant. It reads
-1,234.50 and 1.234,50. It treats 1,234 as one thousand and 1.234 as one and a bit. Exit codes: 0 every row is confirmed,
+1,234.50 and 1.234,50. It treats 1,234 as one thousand and 1.234 as one and a bit. It asks when 1,234 stands beside a number
+with a decimal comma and when a number such as 0,250 can only be a decimal. A % in a cell counts as the unit. Exit codes: 0 every row is confirmed,
 1 at least one row is pending or cannot be used, 2 nothing could be read.
 """
 import argparse
@@ -22,6 +23,7 @@ import io
 import os
 import re
 import sys
+import unicodedata
 
 COLUMNS = ["measure", "unit", "before", "after", "days_before", "days_after", "how_known", "confirmed"]
 MUST = {"measure", "before", "after", "how_known", "confirmed"}
@@ -35,6 +37,8 @@ def number(text):
     t = re.sub(r"[\s\u00a0\u202f'\u2019%]", "", text or "")
     if not t:
         return None
+    if re.fullmatch(r"-?0+,\d{3}(,\d{3})*", t):
+        raise ValueError(f"{text.strip()!r}: is that a decimal comma? Then write {t.replace(',', '.', 1).replace(',', '')}")
     if re.fullmatch(r"-?\d{1,3}(\.\d{3})+,\d+", t):
         t = t.replace(".", "").replace(",", ".")
     elif re.fullmatch(r"-?\d+,\d{1,2}", t):
@@ -44,6 +48,20 @@ def number(text):
     if not re.fullmatch(r"-?\d+(\.\d+)?", t):
         raise ValueError(f"{text.strip()!r} is not one number")
     return float(t)
+
+
+def mixed(row):
+    """A cell such as 3,500 in a row where another cell has a decimal comma: nobody can say whether it is 3.5 or 3500."""
+    cells = [re.sub(r"[\s\u00a0\u202f'\u2019%]", "", row.get(k) or "") for k in ("before", "after", "days_before", "days_after")]
+    unclear = [c for c in cells if re.fullmatch(r"-?\d{1,3},\d{3}", c)]
+    if unclear and any(re.fullmatch(r"-?\d+,\d{1,2}|-?0+,\d+|-?\d{1,3}(\.\d{3})+,\d+", c) for c in cells):
+        raise ValueError(f"{unclear[0]!r} stands beside a number with a decimal comma: write {unclear[0].replace(',', '.')} or {unclear[0].replace(',', '')}")
+
+
+def tidy(text):
+    """A cell on one line, without control codes and invisible characters."""
+    text = re.sub(r"\s+", " ", text or "")
+    return "".join(c for c in text if unicodedata.category(c) not in ("Cc", "Cf", "Cs")).strip()
 
 
 def short(v):
@@ -73,7 +91,7 @@ def read(path):
         raise ValueError("missing column(s): " + ", ".join(sorted(missing)))
     if any(None in r for r in rows):
         raise ValueError("a row has more cells than the header: put quotes round a cell that holds a comma")
-    clean = [{(k or "").strip().lower(): (v or "").strip() for k, v in r.items()} for r in rows]
+    clean = [{(k or "").strip().lower(): tidy(v) for k, v in r.items()} for r in rows]
     clean = [r for r in clean if any(r.values())]
     if not clean:
         raise ValueError("the sheet has no rows")
@@ -83,7 +101,9 @@ def read(path):
 def judge(row):
     """dict(name, status, say, vague, avoid, notes, before, after, change). status is ready, pending or unusable."""
     name, unit = row["measure"] or "(no name)", row.get("unit", "")
-    out = dict(name=name, status="ready", say="", vague="", avoid=[], notes=[], days=[], before=None, after=None, change=None)
+    if any("%" in (row.get(k) or "") for k in ("before", "after")) or re.fullmatch(r"per ?cent|pct", unit, re.I):
+        unit = "%"
+    out = dict(name=name, unit=unit, status="ready", say="", vague="", avoid=[], notes=[], days=[], before=None, after=None, change=None)
 
     def pend(why, status="pending"):
         out["notes"].append(why)
@@ -91,6 +111,7 @@ def judge(row):
 
     try:
         b, a = number(row["before"]), number(row["after"])
+        mixed(row)
         db, da = number(row.get("days_before")), number(row.get("days_after"))
     except ValueError as exc:
         pend(str(exc), "unusable")
@@ -130,6 +151,8 @@ def judge(row):
         pct = (a - b) / b * 100
         out["change"] = pct
         shown = f"{abs(pct):.0f}%" if abs(pct) >= 1 else "under 1%"
+        if a and shown == "100%" and pct < 0:
+            shown = "over 99%"  # something is left
         out["say"] += f" ({shown} {'more' if pct > 0 else 'less'})"
         if pct < 0:
             share = next((w for s, w in SHARES if -pct >= s), None)

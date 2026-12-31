@@ -2,6 +2,13 @@
 
 All notable changes to Customer Story Writer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+- Fixed: `proof_sheet.py` read a decimal comma with three digits as thousands. "0,250" became 250 and a wrong sentence was marked READY. Such a number is asked about now, also "3,500" beside a number with a decimal comma. If your sheet holds decimal commas, run it again before you print a number.
+- Fixed: a percent sign in the cell was thrown away when the unit was empty. 30% to 45% came out as "50% more" and not as 15 points. The sign counts as the unit now.
+- Fixed: 1000 to 4 errors came out as "100% less". It says "over 99% less" now, and `story_check.py` does not accept 100% for it.
+- Fixed: text from the sheet could carry codes that change your terminal. They are left out now.
+
 ## v0.5.0
 
 - New: `references/interview-guide.md`: twelve questions that get a number out of a customer, a follow-up for each vague answer and where

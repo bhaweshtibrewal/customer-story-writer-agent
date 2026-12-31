@@ -125,3 +125,33 @@ def test_the_worked_example_is_what_the_scripts_print():
                           "--consent", str(ROOT / "examples" / "consent-v2.json")])
         assert got == code and out.getvalue().strip() in text, out.getvalue()
         assert (ROOT / "examples" / f"story-{v}.md").read_text().strip() in text
+
+
+# Found by an independent review on 2026-12-31.
+def test_a_decimal_comma_is_never_read_as_thousands():
+    for row in ('cost,euro,"0,250","0,1",,,log,2026-11-20', 'cost,euro,"3,500","2,75",,,log,2026-11-20', 'cost,euro,"0,250","0,125",,,log,2026-11-20'):
+        code, said = run(sheet(HEAD + row + "\n"))
+        assert code == 1 and "UNUSABLE" in said and "decimal comma" in said and "less" not in said, (row, said)
+    assert "write 0.250" in run(sheet(HEAD + 'cost,euro,"0,250",1,,,log,2026-11-20\n'))[1]
+    assert "from 3,500 to 1,200 calls (66% less)" in run(sheet(HEAD + 'calls,calls,"3,500","1,200",,,log,2026-11-20\n'))[1]
+
+
+def test_a_percent_sign_in_the_cell_is_the_unit():
+    code, said = run(sheet(HEAD + "answer rate,,30%,45%,,,log,2026-11-20\n"))
+    assert code == 0 and "from 30 to 45% (15 points up)" in said and "50% more" not in said, said
+    assert "15 points up" in run(sheet(HEAD + "answer rate,percent,30,45,,,log,2026-11-20\n"))[1]
+    f = C.check("version: v3\n\nThe rate rose to 45%.\n", [], OK, [P.judge(r) for r in P.read(sheet(HEAD + "rate,,30%,45%,,,log,2026-11-20\n"))])
+    assert f["publishable"], f
+
+
+def test_almost_all_is_not_all():
+    body = "errors,errors,1000,4,,,log,2026-11-20\n"
+    assert "(over 99% less)" in run(sheet(HEAD + body))[1]
+    assert not figs("100% less errors", body)["publishable"] and figs("99.6% less errors", body)["publishable"]
+    assert figs("over 99% less errors", body)["publishable"]
+    assert "(100% less)" in run(sheet(HEAD + "errors,errors,1000,0,,,log,2026-11-20\n"))[1]
+
+
+def test_text_of_the_sheet_does_not_steer_the_screen():
+    said = run(sheet(HEAD + '"x\x1b[2J\u202ey\nREADY z",h\x1b[1m,20,3,,,log,\x1b[2J\n'))[1]
+    assert "\x1b" not in said and "\u202e" not in said and "\nREADY z" not in said and "x[2Jy READY z" in said, repr(said)
