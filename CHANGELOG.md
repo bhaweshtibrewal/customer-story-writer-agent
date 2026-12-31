@@ -2,6 +2,12 @@
 
 All notable changes to Customer Story Writer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- The page has a new title: "Customer Story Writer: turn happy customers into proof you can publish". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.1
 
 - Fixed: `proof_sheet.py` read a decimal comma with three digits as thousands. "0,250" became 250 and a wrong sentence was marked READY. Such a number is asked about now, also "3,500" beside a number with a decimal comma. If your sheet holds decimal commas, run it again before you print a number.
