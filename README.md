@@ -2,12 +2,12 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Customer Story Writer Agent: Turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Customer Story Writer Agent: Turn a kind message into a customer story with a number you can stand behind. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Customer Story Writer Agent: AI case study writer
 
-<h3>Turn a kind message into a customer story with a number that holds.</h3>
+<h3>Turn a kind message into a customer story with a number you can stand behind.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of story_check.py: a draft with a name, an email and an amount is refused, then a clean rewrite waits for a yes that covers its version." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of proof_sheet.py: each before and after with the honest sentence, a number without a yes and two periods that cannot be compared." width="100%"></picture></p>
 
 </div>
 
@@ -23,9 +23,17 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>A wrong figure stops the draft</h3>
+
+<img align="right" src="assets/row-1.svg" alt="A wrong figure stops the draft: a captured run" width="470">
+
+Every figure is looked up in the proof sheet. A sum that is off or a number nobody confirmed is named.
+
+<br clear="all">
+
 <h3>Names are caught and not printed</h3>
 
-<img align="right" src="assets/row-1.svg" alt="Names are caught and not printed: a captured run" width="470">
+<img align="right" src="assets/row-2.svg" alt="Names are caught and not printed: a captured run" width="470">
 
 A name from your never-print list is flagged but masked in the report, so the check does not leak it.
 
@@ -33,7 +41,7 @@ A name from your never-print list is flagged but masked in the report, so the ch
 
 <h3>A yes covers one version</h3>
 
-<img align="right" src="assets/row-2.svg" alt="A yes covers one version: a captured run" width="470">
+<img align="right" src="assets/row-3.svg" alt="A yes covers one version: a captured run" width="470">
 
 If you reword the story after the customer agreed, it goes back to not publishable.
 
@@ -41,7 +49,7 @@ If you reword the story after the customer agreed, it goes back to not publishab
 
 <h3>A consent request that says what happens</h3>
 
-<img align="right" src="assets/row-3.svg" alt="A consent request that says what happens: quoted from the worked example" width="470">
+<img align="right" src="assets/row-4.svg" alt="A consent request that says what happens: quoted from the worked example" width="470">
 
 It lists the places, the period and how to withdraw, so the customer knows what they agree to.
 
@@ -77,13 +85,10 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/customer-story-writer-agent
 cd customer-story-writer-agent/examples
+python3 ../skills/customer-story-writer-agent/scripts/proof_sheet.py ../skills/customer-story-writer-agent/scripts/sample-proof.csv
+python3 ../skills/customer-story-writer-agent/scripts/story_check.py story-v1.md --never never.txt --proof ../skills/customer-story-writer-agent/scripts/sample-proof.csv --consent consent-v2.json | grep unproven
 python3 ../skills/customer-story-writer-agent/scripts/story_check.py draft.md --never never.txt --consent consent-v1.json
 python3 ../skills/customer-story-writer-agent/scripts/story_check.py final.md --never never.txt --consent consent-v1.json
-python3 ../skills/customer-story-writer-agent/scripts/story_check.py final.md --never never.txt --consent consent-v2.json
-# with figures: the sheet, then a draft that fails and one that passes
-python3 ../skills/customer-story-writer-agent/scripts/proof_sheet.py ../skills/customer-story-writer-agent/scripts/sample-proof.csv
-python3 ../skills/customer-story-writer-agent/scripts/story_check.py story-v1.md --never never.txt --proof ../skills/customer-story-writer-agent/scripts/sample-proof.csv --consent consent-v2.json
-python3 ../skills/customer-story-writer-agent/scripts/story_check.py story-v2.md --never never.txt --proof ../skills/customer-story-writer-agent/scripts/sample-proof.csv --consent consent-v2.json
 ```
 
 </details>
