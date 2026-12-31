@@ -1,6 +1,6 @@
 # Customer Story Writer Agent
 
-> Customer Story Writer Agent: AI case study writer, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It gets a number out of a happy customer, works out the before and after honestly and writes an anonymised case study that waits for the customer's written yes, marks unconfirmed figures as pending and treats nothing as publishable. Free under Apache-2.0.
+> Customer Story Writer Agent: AI case study writer, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. Turn a kind message into a customer story with a number you can stand behind. Checks for names from your never-print list, emails, phone numbers and exact money amounts. Calls nothing publishable until the customer's written yes names the exact version. Free under Apache-2.0.
 
 Customer Story Writer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/customer-story-writer-agent. Apache-2.0. See NOTICE.
