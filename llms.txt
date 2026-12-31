@@ -1,13 +1,13 @@
 # Customer Story Writer Agent
 
-> Customer Story Writer Agent: AI case study writer, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable. Free under Apache-2.0.
+> Customer Story Writer Agent: AI case study writer, an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It gets a number out of a happy customer, works out the before and after honestly and writes an anonymised case study that waits for the customer's written yes, marks unconfirmed figures as pending and treats nothing as publishable. Free under Apache-2.0.
 
 Customer Story Writer Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/customer-story-writer-agent. Apache-2.0. See NOTICE.
 Made by Bhawesh Tibrewal (https://github.com/bhaweshtibrewal). Help: https://www.linkedin.com/in/bhaweshtibrewal
-Licence: Apache-2.0. Version: 0.4.1. The skill file is the source of truth for the workflow.
+Licence: Apache-2.0. Version: 0.5.0. The skill file is the source of truth for the workflow.
 
-Self-setup: on first use it reads .crew/profile.md and .crew/customer-story-writer-agent.md, detects what it can and asks at most 5 questions with defaults; "reconfigure" asks again.
+Self-setup: on first use it reads .crew/profile.md and .crew/customer-story-writer-agent.md, detects what it can and asks at most 3 questions with defaults; "reconfigure" asks again.
 
 ## Use it with
 
@@ -21,6 +21,8 @@ Self-setup: on first use it reads .crew/profile.md and .crew/customer-story-writ
 - [README](https://github.com/bhaweshtibrewal/customer-story-writer-agent/blob/main/README.md): what it does, example prompts, FAQ and every install route
 - [SKILL.md](https://github.com/bhaweshtibrewal/customer-story-writer-agent/blob/main/skills/customer-story-writer-agent/SKILL.md): the full workflow in Agent Skills format
 - [AGENTS.md](https://github.com/bhaweshtibrewal/customer-story-writer-agent/blob/main/AGENTS.md): the same workflow as plain instructions for agents that do not load skills
+- [interview-guide.md](https://github.com/bhaweshtibrewal/customer-story-writer-agent/blob/main/skills/customer-story-writer-agent/references/interview-guide.md): twelve questions that get a number out of a customer
+- [worked-example.md](https://github.com/bhaweshtibrewal/customer-story-writer-agent/blob/main/skills/customer-story-writer-agent/references/worked-example.md): from a thank-you note to a story that passes
 
 ## Install
 

@@ -2,6 +2,19 @@
 
 All notable changes to Customer Story Writer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `references/interview-guide.md`: twelve questions that get a number out of a customer, a follow-up for each vague answer and where
+  the number already is.
+- New: `scripts/proof_sheet.py` works out the before and after. It stops periods that do not match, says points where points are meant
+  and gives no percentage for counts that are too small.
+- Changed: `story_check.py` looks at every figure. One that is not in the proof sheet, not confirmed or wrongly worked out makes
+  the draft not publishable. Before, "38% less" passed with no proof at all. **A draft with figures now needs `--proof`.**
+- New: what the rules in the United States, the United Kingdom and the European Union ask of a testimonial, read on 31 December 2026.
+- New: a worked example from a thank-you note to a story that passes.
+- Fixed: the text allowed tidying a quote. In quotation marks stand only the customer's exact words now.
+- `SKILL.md` gives a first result before it asks anything and is shorter.
+
 ## v0.4.1
 
 - Fixed: a name from the never-print list was missed when it wrapped over a line, when it stood in bold or in a quote and when its accent was stored in another form. The draft was called publishable.

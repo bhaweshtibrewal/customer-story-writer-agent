@@ -16,7 +16,8 @@ Close with a call to learn more, not a hard sell.
 
 ## Short testimonial
 
-- One to three sentences in the customer's words, tidied only for spelling and grammar.
+- One to three sentences in the customer's words. In quotation marks only their exact words. Tidied or shortened text goes without
+  marks, or they approve the new wording as their own.
 - Attribution: role and region, or name and company only with written consent.
 - Show the customer the tidied version. They approve the exact words.
 

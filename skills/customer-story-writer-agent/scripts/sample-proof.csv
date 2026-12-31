@@ -1,0 +1,7 @@
+measure,unit,before,after,days_before,days_after,how_known,confirmed
+clinics,,,2,,,their own site,2026-11-20
+calls nobody answered,calls,57,12,30,30,phone provider's log,2026-11-20
+time to call back,hours,20,3,,,"phone provider's log, 20 calls each",2026-11-20
+no-shows,%,14,9,,,booking tool report,
+front desk staff,people,3,3,,,the practice manager,2026-11-20
+new patients,patients,18,60,30,90,booking tool report,2026-11-20

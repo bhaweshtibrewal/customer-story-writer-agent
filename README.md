@@ -7,11 +7,11 @@
 
 # Customer Story Writer Agent: AI case study writer
 
-<h3>Turn a customer's kind words into a story nobody can trace back to them.</h3>
+<h3>Turn a kind message into a customer story with a number that holds.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/customer-story-writer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/customer-story-writer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,7 +19,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Customer Story Writer Agent** is a free, open-source AI agent skill. It turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Customer Story Writer Agent** is a free, open-source AI agent skill. It gets a number out of a happy customer, works out the before and after honestly, writes an anonymised case study or testimonial and treats nothing as publishable before the customer's written yes to the exact version and its figures. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
 
@@ -52,16 +52,19 @@ It lists the places, the period and how to withdraw, so the customer knows what 
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-1. Collects the interview, questionnaire or feedback. Notes what the customer has agreed to so far.
-2. Picks a shape: a case study (intro, problem, challenge, solution, outcome, optional growth), a short quote or a video testimonial.
-3. Anonymises by default and marks every unconfirmed figure `[PENDING]`.
-4. Checks the draft (`scripts/story_check.py`) for names from a private list, contact details, exact amounts and pending markers.
-   Without a list it never says publishable. It does not see a name that is not on the list, a nickname or text inside images.
+1. Gets the number. Twelve interview questions, a follow-up for each vague answer and a table of where the number already is (a call log,
+   the calendar, the booking tool). Five of them as a ready message.
+2. Works out the before and after (`scripts/proof_sheet.py`): percent or points, periods that do not match, counts too small for a
+   percentage, a sentence without exact numbers and phrases to avoid.
+3. Drafts in a fixed shape, anonymised by default, with every open figure marked `[PENDING]`.
+4. Checks the draft (`scripts/story_check.py`) for names from a private list, contact details, exact amounts, pending markers and
+   every figure the customer has not confirmed. "80% less" is refused when the two numbers give 79%. Without a list or without proof
+   for a figure it never says publishable. It does not see a name that is not on the list, a nickname, text inside images, one to twelve
+   written as words or whether a figure stands next to the right noun.
 5. Refuses to call it publishable until a written consent record names the exact version.
-6. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/customer-story-writer-agent.md`, detects what
-   it can and asks at most 5 questions with defaults (never a secret, never over your edits).
+6. Says what the rules of the United States, the United Kingdom and the European Union ask, with links. General information.
 
-The script uses only the Python standard library. It drafts and checks. A person sends the consent request and publishes. Run the tests with `python3 tests/run_all.py`.
+The scripts use only the Python standard library. It drafts and checks. A person sends the consent request and publishes. Run the tests with `python3 tests/run_all.py`.
 
 </details>
 
@@ -77,6 +80,10 @@ cd customer-story-writer-agent/examples
 python3 ../skills/customer-story-writer-agent/scripts/story_check.py draft.md --never never.txt --consent consent-v1.json
 python3 ../skills/customer-story-writer-agent/scripts/story_check.py final.md --never never.txt --consent consent-v1.json
 python3 ../skills/customer-story-writer-agent/scripts/story_check.py final.md --never never.txt --consent consent-v2.json
+# with figures: the sheet, then a draft that fails and one that passes
+python3 ../skills/customer-story-writer-agent/scripts/proof_sheet.py ../skills/customer-story-writer-agent/scripts/sample-proof.csv
+python3 ../skills/customer-story-writer-agent/scripts/story_check.py story-v1.md --never never.txt --proof ../skills/customer-story-writer-agent/scripts/sample-proof.csv --consent consent-v2.json
+python3 ../skills/customer-story-writer-agent/scripts/story_check.py story-v2.md --never never.txt --proof ../skills/customer-story-writer-agent/scripts/sample-proof.csv --consent consent-v2.json
 ```
 
 </details>
@@ -112,7 +119,7 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
 `.crew/customer-story-writer-agent.md` (this role's answers). If they are missing it detects what it can from your
-project, asks at most 5 short questions with a default for each and shows what it will save before saving it. Say
+project, asks at most 3 short questions with a default for each and shows what it will save before saving it. Say
 "skip" to use the defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a
 secret (only the name of an environment variable) and never overwrites a line you edited.
 
@@ -127,15 +134,13 @@ secret (only the name of an environment variable) and never overwrites a line yo
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
-- Nothing goes public before the customer's written yes to the exact version you will publish.
-- Anonymise by default. Name a customer only when their written consent says you may.
-- Every figure you could not confirm stays marked `[PENDING]`. Never guess or round a figure into a claim.
-- Never overstate what the customer achieved or what your product did.
-- Personal contact details never appear in a published asset.
-- Claims about results, law or guarantees are drafts for a human reviewer.
+- Never invent facts, numbers or quotes. A figure without a source and a yes stays `[PENDING: what, from whom]`.
+- Nothing goes public before the customer's written yes to the exact version.
+- Anonymise by default. Name a customer only when their written yes says so.
+- Same period, same place to look, same way to count. Otherwise it is no before and after.
+- In quotation marks only the customer's exact words.
+- Never let one customer's result read as a promise to the next. See the rules with their sources in `references/consent-kit.md`.
+- Contact details never appear in a story. Laws and guarantees: general information, a professional checks it.
 
 </details>
 
@@ -146,6 +151,7 @@ From `SKILL.md`, word for word:
 
 The skill loads when a request looks like one of these:
 
+- "A customer wrote something kind. How do I get a number out of them?"
 - "Turn this customer questionnaire into a case study."
 - "A customer sent us kind words in chat. Make it a testimonial we can use."
 - "Anonymise this story so nobody can tell who the customer is."
@@ -155,6 +161,10 @@ The skill loads when a request looks like one of these:
 ## Example prompts
 
 ```text
+A customer wrote: "This saved our lunch breaks, thank you!" Write the message that gets me a before and an after number.
+
+They had 57 missed calls in the month before and 12 in the month after. What may I write and what should I avoid?
+
 Here are a customer's questionnaire answers. Write an anonymised case study and list every figure we still need to confirm.
 
 A customer praised us in a chat message. Turn it into a testimonial and draft the consent email.
@@ -203,7 +213,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Customer Story Writer Agent?
 
-Customer Story Writer Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It turns a customer interview, questionnaire or feedback into an anonymised case study or testimonial in a fixed shape, marks unconfirmed figures as pending and treats nothing as publishable before the customer's written yes to the exact version.
+Customer Story Writer Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It gets a number out of a happy customer, works out the before and after honestly, writes an anonymised case study or testimonial and treats nothing as publishable before the customer's written yes to the exact version and its figures.
 
 ### Is Customer Story Writer Agent a Claude skill?
 
@@ -281,7 +291,7 @@ Installer commands change between versions. If one fails, check it against your 
 
 ```text
 skills/customer-story-writer-agent/SKILL.mdthe workflow (Agent Skills format)
-skills/customer-story-writer-agent/scripts/story_check.py
+skills/customer-story-writer-agent/scripts/story_check.py and proof_sheet.py
 skills/customer-story-writer-agent/references/story shapes, anonymisation, consent kit
 tests/                            offline tests: python3 tests/run_all.py
 AGENTS.md                         the same workflow for other agents

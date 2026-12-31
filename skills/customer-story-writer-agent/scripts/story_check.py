@@ -5,23 +5,31 @@ Flags names from a private never-print list, email addresses, phone numbers, exa
 markers. It reports "publishable" only when nothing is flagged, the names were checked against a list and a consent record
 names this draft's version.
 
+It also looks at every figure: digits, percentages, "forty", "doubled", "two thirds". Each one must stand in a proof sheet
+(--proof, made with proof_sheet.py) in a row the customer confirmed. A percentage must be the one the two numbers give.
+A figure without that is "unproven" and the draft is not publishable. Dates and years are left out.
+
 Never-print list: one name per line (a # line is a note), or a CSV: then every cell counts as a name.
 What it does not see: a name that is not on the list, a nickname or a misspelling, an amount written in words without a
-currency, text inside images and details that identify the customer only when they are put together.
+currency, one to twelve written as words, whether a figure stands next to the right noun, text inside images and details that identify the customer only when they are put together.
 Exit codes: 0 publishable, 1 not publishable, 2 a file could not be read or the list is empty.
 
 Draft: Markdown with a line "version: <id>" near the top.
 Consent JSON: {"version": "<id>", "places": [...], "named": false, "reply_stored_at": "<path>"}
 
-Usage: story_check.py draft.md [--never list.txt] [--consent consent.json]
+Usage: story_check.py draft.md [--never list.txt] [--proof proof.csv] [--consent consent.json]
 """
 import argparse
 import csv
 import json
+import os
 import pathlib
 import re
 import sys
 import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import proof_sheet  # noqa: E402
 
 RE_MAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 RE_PHONE = re.compile(r"(?<!\w)\+?\d[\d\s().\u2010-\u2013-]{7,}\d(?!\w)")
@@ -92,7 +100,88 @@ def read_never(path):
     return names
 
 
-def check(text, never=None, consent=None):
+TENS = {w: n for n, w in zip(range(20, 100, 10), "twenty thirty forty fifty sixty seventy eighty ninety".split())}
+TEENS = {w: n for n, w in enumerate("thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(), 13)}
+ONES = {w: n for n, w in enumerate("one two three four five six seven eight nine".split(), 1)}
+# A share in words is right when the change is at least that share and not far above it.
+SHARE_WORDS = {"three quarters": 75, "three-quarters": 75, "two thirds": 66.7, "two-thirds": 66.7, "a third": 33.3, "a quarter": 25,
+               "half": 50, "halved": 50, "halving": 50, "nine tenths": 90, "a tenth": 10}
+GROWTH_WORDS = {"doubled": 2, "doubling": 2, "twice": 2, "tripled": 3, "tripling": 3,
+                **{f"{w}{sep}": n for n, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)
+                   for sep in (" times", "fold", "-fold")}}
+MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
+RE_MONTH_DAY = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s{MONTH}\b|\b{MONTH}\s\d{{1,2}}(?:st|nd|rd|th)?\b(?!\s?%)")
+RE_UP = re.compile(r"\b(?:more|up|grew|grow|growth|rose|rise|risen|gained?|increased?|higher|climbed)\b", re.I)
+RE_DOWN = re.compile(r"\b(?:less|fewer|down|fell|fall|fallen|dropped|drop|cut|lost|decreased?|lower|shrank|reduced|reduction)\b", re.I)
+RE_FIGURE = re.compile(
+    r"(?P<num>(?<![\w.,-])\d(?:[\d.,]*\d)?)(?P<unit>\s?(?:%|per ?cent\b|x\b|times\b))?"
+    rf"|\b(?P<word>(?:{'|'.join(TENS)})(?:[- ](?:{'|'.join(ONES)}))?|{'|'.join(TEENS)}|(?:a )?hundreds?|(?:a )?thousands?|millions?|billions?|(?:a )?dozens?)\b(?P<wunit>\s(?:%|per ?cent\b))?"
+    rf"|\b(?P<share>{'|'.join([*SHARE_WORDS, *GROWTH_WORDS])})\b", re.I)
+RE_YEAR = re.compile(r"(?:19|20)\d\d")
+
+
+def value_of(m):
+    """(number, is a percentage) of a figure in the text. None when it is a word such as "dozens"."""
+    if m["num"]:
+        try:
+            return proof_sheet.number(m["num"]), bool(m["unit"] and re.search(r"%|cent", m["unit"], re.I))
+        except ValueError:
+            return None, False
+    words = re.split(r"[- ]", m["word"].lower())
+    if words[0] in TENS or words[0] in TEENS:
+        return TENS.get(words[0], TEENS.get(words[0], 0)) + (ONES[words[1]] if len(words) > 1 else 0), bool(m["wunit"])
+    return None, False
+
+
+def fits(m, row):
+    """How a figure follows from one row of the proof sheet, or ""."""
+    b, a, pct = row["before"], row["after"], row["change"]
+    if m["share"]:
+        w = m["share"].lower()
+        if w in GROWTH_WORDS:
+            ok = b and a and any(GROWTH_WORDS[w] <= v < GROWTH_WORDS[w] + 1 for v in (a / b, b / a))
+        else:
+            ok = pct is not None and SHARE_WORDS[w] - 1 <= abs(pct) < SHARE_WORDS[w] + 15
+        return "follows from the change" if ok else ""
+    v, percent = value_of(m)
+    if v is None or a is None:
+        return ""
+    if percent and row["unit"] != "%":
+        return "the change" if pct is not None and v in (round(abs(pct)), round(abs(pct), 1)) else ""
+    if m["unit"] and not percent:
+        return "the ratio" if b and a and any(v in (round(q), round(q, 1)) for q in (a / b, b / a)) else ""
+    return "before" if v == b else "after" if v == a else "the difference" if b is not None and v == abs(round(a - b, 6)) else ""
+
+
+def figures(text, rows):
+    """[(the figure, what it is or why not, proven)] for every figure that is no date, amount, contact or pending item."""
+    for rx in (RE_VERSION, RE_PENDING, RE_DATE, RE_MONTH_DAY, RE_MAIL, RE_MONEY, RE_PHONE, re.compile(r"^\s*\d+[.)]\s", re.M)):
+        text = rx.sub(lambda m: " " * len(m.group(0)), text)
+    out = []
+    for m in RE_FIGURE.finditer(text):
+        if m["num"] and not m["unit"] and RE_YEAR.fullmatch(m["num"]):
+            continue
+        hits = [(r, fits(m, r)) for r in rows or ()]
+        if m["num"] and not m["unit"] and re.match(r"[\s-]days?\b", text[m.end():]):
+            hits += [(r, "the days counted") for r in rows or () if value_of(m)[0] in r["days"]]
+        # The sheet says up, the sentence says only down (or the other way round): the figure does not follow.
+        near = re.split(r"[.!?;\n]", text[max(0, m.start() - 40):m.start()])[-1] + " " + re.split(r"[.!?;,\n]", text[m.end():m.end() + 25])[0]
+        up, down = bool(RE_UP.search(near)), bool(RE_DOWN.search(near))
+        wrong = [r for r, how in hits if how in ("the change", "follows from the change") and r["change"] and up != down and up != (r["change"] > 0)]
+        hits = sorted((h for h in hits if h[1] and h[0] not in wrong), key=lambda h: h[0]["status"] != "ready")
+        shown = " ".join(m.group(0).split())
+        if not hits and wrong:
+            out.append((shown, f"the sheet says {'up' if wrong[0]['change'] > 0 else 'down'}: {wrong[0]['name']}", False))
+        elif not hits:
+            out.append((shown, "not in the proof sheet" if rows is not None else "no proof sheet given (--proof)", False))
+        elif hits[0][0]["status"] != "ready":
+            out.append((shown, f"in the sheet but not confirmed: {hits[0][0]['name']}", False))
+        else:
+            out.append((shown, f"{hits[0][1]}, {hits[0][0]['name']}", True))
+    return out
+
+
+def check(text, never=None, consent=None, proof=None):
     issues = []
     low = plain(text)
     for term in never or ():
@@ -114,14 +203,16 @@ def check(text, never=None, consent=None):
         consent_state = "consent record has no stored reply"
     else:
         consent_state = "ok"
-    publishable = not issues and consent_state == "ok" and never is not None
-    return {"names_checked": never is not None, "issues": issues, "version": version, "consent": consent_state, "publishable": publishable}
+    figs = figures(text, proof)
+    publishable = not issues and all(ok for _, _, ok in figs) and consent_state == "ok" and never is not None
+    return {"names_checked": never is not None, "issues": issues, "figures": figs, "version": version, "consent": consent_state, "publishable": publishable}
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("draft")
     ap.add_argument("--never")
+    ap.add_argument("--proof", help="proof sheet with the customer's confirmed numbers")
     ap.add_argument("--consent")
     a = ap.parse_args(argv)
     try:
@@ -129,16 +220,19 @@ def main(argv=None):
         if not text.strip():
             raise ValueError(f"the draft {a.draft} is empty")
         never = read_never(a.never) if a.never else None
+        proof = [dict(proof_sheet.judge(r), unit=r.get("unit", "")) for r in proof_sheet.read(a.proof)] if a.proof else None
         consent = json.loads(read_text(a.consent)) if a.consent else None
         if consent is not None and not isinstance(consent, dict):
             raise ValueError(f"{a.consent} is not one consent record")
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, csv.Error) as exc:
         print(f"nothing was checked: {exc}", file=sys.stderr)
         return 2
-    r = check(text, never, consent)
+    r = check(text, never, consent, proof)
     for kind, value in r["issues"]:
         shown = value if kind in ("pending", "amount") else "*" * min(len(value), 8)
         print(f"{kind:<8} {shown}")
+    for shown, why, ok in r["figures"]:
+        print(f"{'figure' if ok else 'unproven':<8} {shown}: {why}")
     if never is None:
         print("names were NOT checked: no list given (--never)")
     else:
