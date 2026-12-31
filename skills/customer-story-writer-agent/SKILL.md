@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/customer-story-writer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Customer Story Writer Agent
@@ -91,7 +91,8 @@ no profile. It runs the same with no `.crew/` folder.
 5. **Check.** Keep a private list of names to never print (customer, people, places, product codes) outside the
    repo. Run `python3 S/story_check.py draft.md --never <private-list.txt> --consent <consent.json>`. It flags
    names, emails, phone numbers, exact amounts and pending markers. It says "not publishable" until a consent
-   record names this exact version.
+   record names this exact version, and also when no list was given. It does not see a name that is not on the list, a
+   nickname, text inside images or details that identify the customer only when they are put together: read for those.
 6. **Consent.** Draft the request from `references/consent-kit.md`: the exact text, where it will appear, for how long
    and how to withdraw. A person sends it. Store the written reply with the draft's version id.
 7. **Hand back.** The draft, the check result, the pending list with an owner for each item and the consent email.

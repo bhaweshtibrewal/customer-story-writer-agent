@@ -2,6 +2,16 @@
 
 All notable changes to Customer Story Writer Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: a name from the never-print list was missed when it wrapped over a line, when it stood in bold or in a quote and when its accent was stored in another form. The draft was called publishable.
+- Fixed: a never-print list saved by Windows Notepad or Excel lost its first name, or all of them. A list that is empty or cannot be read stops the check now.
+- Fixed: amounts such as `USD 40,000`, `Rs 5,00,000`, `CHF 900` and `40.000 €` were not seen.
+- Fixed: a draft was called publishable when no never-print list was given. It now says that names were not checked.
+- Fixed: a date such as 2026-01-15 was flagged as a phone number, so the draft could never pass.
+- Fixed: `[pending]` in small letters, or without its closing bracket, was not seen.
+- The check says how many names it looked for. A missing or empty draft ends with exit code 2.
+
 ## v0.4.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.
