@@ -155,3 +155,78 @@ def test_almost_all_is_not_all():
 def test_text_of_the_sheet_does_not_steer_the_screen():
     said = run(sheet(HEAD + '"x\x1b[2J\u202ey\nREADY z",h\x1b[1m,20,3,,,log,\x1b[2J\n'))[1]
     assert "\x1b" not in said and "\u202e" not in said and "\nREADY z" not in said and "x[2Jy READY z" in said, repr(said)
+
+
+# Found by running the scripts on ordinary drafts on 2027-01-02.
+def test_a_number_with_three_decimals_is_printed_as_it_stands():
+    said = run(sheet(HEAD + "a,%,0.125,0.004,,,log,2026-11-20\nb,hours,1234.5678,12.5,,,log,2026-11-20\nc,hours,,0.375,,,log,2026-11-20\n"))[1]
+    assert "from 0.125 to 0.004% (0.121 points down)" in said and "from 1,234.5678 to 12.5 hours" in said and "0.375 hours" in said, said
+
+
+def test_a_new_sheet_in_a_folder_that_is_not_there():
+    code, said = run("--new", pathlib.Path(tempfile.mkdtemp(), "no", "proof.csv"))
+    assert code == 2 and "nothing written" in said
+
+
+def test_a_figure_after_a_minus_sign_or_in_a_range_is_checked():
+    calls = "calls,calls,57,12,30,30,log,2026-11-20\n"
+    for bad in ("Missed calls: -40%", "Missed calls: −40%", "Missed calls: +79%", "12-40 calls", "calls (-40%)"):
+        assert not figs(bad, calls)["publishable"], bad
+    for good in ("Missed calls: -79%", "Missed calls: −79%", "since COVID-19 we had 57 calls", "ISO-27001"):
+        assert figs(good, calls)["publishable"], (good, figs(good, calls)["figures"])
+
+
+def test_only_a_real_month_makes_a_date():
+    for bad in ("Saved 40 Marketing hours", "Decreased 40 hours", "Separate 40 lists", "On March 40 calls came", "40 Decisions"):
+        assert not figs(bad, "calls,calls,57,12,30,30,log,2026-11-20\n")["publishable"], bad
+    for good in ("On 3 May", "on 21st Sept", "Since December 31", "Jan 5", "5 January"):
+        assert figs(good, "calls,calls,57,12,30,30,log,2026-11-20\n")["publishable"], good
+
+
+def test_points_are_not_percent():
+    rate = "answer rate,%,30,45,,,log,2026-11-20\n"
+    assert not figs("The answer rate is up 15%.", rate)["publishable"]
+    for good in ("up 15 points", "up 15 percentage points", "up 15 %-points", "from 30% to 45%"):
+        assert figs(good, rate)["publishable"], (good, figs(good, rate)["figures"])
+
+
+def test_doubled_and_halved_have_a_direction():
+    down, up = "calls,calls,40,20,,,log,2026-11-20\n", "calls,calls,20,30,,,log,2026-11-20\n"
+    assert not figs("Calls doubled.", down)["publishable"] and not figs("Calls halved.", up)["publishable"]
+    assert figs("Calls halved.", down)["publishable"] and figs("Calls doubled.", "calls,calls,20,40,,,log,2026-11-20\n")["publishable"]
+
+
+def test_a_short_form_of_thousand_counts():
+    small, big = "calls,calls,57,40,,,log,2026-11-20\n", "calls,calls,57000,40000,,,log,2026-11-20\n"
+    for text in ("40k calls", "40 K calls", "40 lakh calls", "40M calls"):
+        assert not figs(text, small)["publishable"], text
+    assert figs("40k calls", big)["publishable"] and figs("down to 40 kg", small)["publishable"]
+
+
+def test_a_count_that_looks_like_a_year():
+    calls = "calls,calls,57,12,,,log,2026-11-20\n"
+    for bad in ("They send 2000 invoices a month.", "from 1950 patients to more", "Calls fell by 2000 calls.", "It took 2000 hours."):
+        assert not figs(bad, calls)["publishable"], bad
+    for good in ("In 2024 sales rose.", "Since 2019 clinics use it.", "the 2024 results", "May 2024 was slow", "Live since 2024.", "2024 was hard",
+                 "By 2025 calls were rare.", "Our 2023 numbers", "2024 has passed"):
+        assert figs(good, calls)["publishable"], (good, figs(good, calls)["figures"])
+    assert figs("They send 2000 invoices.", "invoices,invoices,2000,1000,,,log,2026-11-20\n")["publishable"]
+
+
+def test_a_two_sign_name_in_a_list_with_columns():
+    import pathlib as pl
+    f = pl.Path(tempfile.mkdtemp(), "n.csv")
+    f.write_text("name,city\n李伟,北京\nLi,DE\n", encoding="utf-8")
+    short = []
+    assert "李伟" in C.read_never(f, short) and short == ["Li", "DE"]
+    out, d = io.StringIO(), f.with_name("d.md")
+    d.write_text("version: v3\n\nHello\n")
+    with contextlib.redirect_stdout(out):
+        C.main([str(d), "--never", str(f)])
+    assert "2 cell(s) of the list are too short" in out.getvalue()
+
+
+def test_a_financial_year_is_a_year():
+    for good in ("In the 2024-25 season", "FY 2024-25 was calm", "Between 2023-2024 they grew"):
+        assert C.figures(good, []) == [], good
+    assert [f[0] for f in C.figures("12-40 calls", [])] == ["12", "40"]

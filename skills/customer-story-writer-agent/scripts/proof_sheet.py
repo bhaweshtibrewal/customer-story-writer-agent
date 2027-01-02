@@ -68,6 +68,11 @@ def short(v):
     return f"{v:,.2f}".rstrip("0").rstrip(".")
 
 
+def exact(v):
+    """A number from the sheet as it stands there: three decimals stay three decimals."""
+    return f"{v:,.6f}".rstrip("0").rstrip(".")
+
+
 def day(text):
     try:
         d = dt.date.fromisoformat((text or "").strip())
@@ -128,7 +133,7 @@ def judge(row):
         out["notes"].append("money: print a share, not the sum, unless they allowed the sum in writing")
     u = f" {unit}" if unit and unit != "%" else unit
     if b is None:
-        out["say"] = f"{short(a)}{u}: {name}"
+        out["say"] = f"{exact(a)}{u}: {name}"
         return out
     if (db is None) != (da is None):
         pend("one of the two periods is missing")
@@ -139,12 +144,12 @@ def judge(row):
         b30, a30 = b / db * 30, a / da * 30
         pend(f"{short(db)} days against {short(da)} days: compare per 30 days ({short(b30)} and {short(a30)}) or count the same length again")
         return out
-    out["say"] = f"{name}: from {short(b)} to {short(a)}{u}"
+    out["say"] = f"{name}: from {exact(b)} to {exact(a)}{u}"
     if b == a:
         out["notes"].append("no change: not a result")
     elif unit == "%":
-        out["say"] += f" ({short(abs(a - b))} points {'up' if a > b else 'down'})"
-        out["avoid"].append(f"\"{'up' if a > b else 'down'} {short(abs(a - b))}%\": the unit is points")
+        out["say"] += f" ({exact(abs(a - b))} points {'up' if a > b else 'down'})"
+        out["avoid"].append(f"\"{'up' if a > b else 'down'} {exact(abs(a - b))}%\": the unit is points")
     elif b <= 0 or a < 0:
         out["notes"].append("no percentage from 0 or below: give both numbers")
     else:
@@ -177,8 +182,12 @@ def main(argv=None):
         if os.path.exists(a.sheet):
             print(f"{a.sheet} exists already: nothing written", file=sys.stderr)
             return 2
-        with open(a.sheet, "w", encoding="utf-8", newline="") as fh:
-            fh.write(",".join(COLUMNS) + "\n")
+        try:
+            with open(a.sheet, "w", encoding="utf-8", newline="") as fh:
+                fh.write(",".join(COLUMNS) + "\n")
+        except OSError as exc:
+            print(f"nothing written: {exc}", file=sys.stderr)
+            return 2
         print(f"{a.sheet}: empty sheet written")
         return 0
     try:

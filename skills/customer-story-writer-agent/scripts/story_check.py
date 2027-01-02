@@ -78,8 +78,10 @@ def read_text(path):
     return text
 
 
-def read_never(path):
-    """The names of the list. A line with several cells counts as a whole and cell by cell."""
+def read_never(path, short=None):
+    """The names of the list. A line with several cells counts as a whole and cell by cell.
+
+    A cell of one or two letters is no name to search for (DE, Li): it goes into the list `short`. Two signs of Chinese are a name."""
     names, first = [], True
     for line in read_text(path).splitlines():
         line = line.strip()
@@ -93,7 +95,10 @@ def read_never(path):
         first = False
         names.append(line.strip('"'))
         if len(cells) > 1:
-            names += [c for c in cells if len(c) > 2 and re.search(r"[^\W\d_]", c) and c.lower().strip(" .") not in LEGAL_FORMS]
+            words = [c for c in cells if re.search(r"[^\W\d_]", c) and c.lower().strip(" .") not in LEGAL_FORMS]
+            names += [c for c in words if len(c) > 2 or len(c) == 2 and c[0] >= "\u2e80"]
+            if short is not None:
+                short += [c for c in words if c not in names]
     names = [n for n in dict.fromkeys(names) if plain(n).split()]
     if not names:
         raise ValueError(f"the never-print list {path} holds no name")
@@ -109,22 +114,42 @@ SHARE_WORDS = {"three quarters": 75, "three-quarters": 75, "two thirds": 66.7, "
 GROWTH_WORDS = {"doubled": 2, "doubling": 2, "twice": 2, "tripled": 3, "tripling": 3,
                 **{f"{w}{sep}": n for n, w in enumerate("two three four five six seven eight nine ten eleven twelve".split(), 2)
                    for sep in (" times", "fold", "-fold")}}
-MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*"
-RE_MONTH_DAY = re.compile(rf"\b\d{{1,2}}(?:st|nd|rd|th)?\s{MONTH}\b|\b{MONTH}\s\d{{1,2}}(?:st|nd|rd|th)?\b(?!\s?%)")
+MONTH = ("(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|"
+         "Dec(?:ember)?)")
+DAY = "(?:3[01]|[12]\\d|0?[1-9])"
+RE_MONTH_DAY = re.compile(rf"\b{DAY}(?:st|nd|rd|th)?\s{MONTH}\b|\b{MONTH}\s{DAY}(?:st|nd|rd|th)?\b(?!\s?%)")
 RE_UP = re.compile(r"\b(?:more|up|grew|grow|growth|rose|rise|risen|gained?|increased?|higher|climbed)\b", re.I)
 RE_DOWN = re.compile(r"\b(?:less|fewer|down|fell|fall|fallen|dropped|drop|cut|lost|decreased?|lower|shrank|reduced|reduction)\b", re.I)
 RE_FIGURE = re.compile(
-    r"(?P<num>(?<![\w.,-])\d(?:[\d.,]*\d)?)(?P<unit>\s?(?:%|per ?cent\b|x\b|times\b))?"
+    r"(?P<num>(?<![\w.,])(?<![^\W\d_]-)(?!(?<=(?:19|20)\d\d-)\d\d(?!\d))\d(?:[\d.,]*\d)?)(?P<unit>\s?(?:%|per ?cent\b|x\b|times\b))?"
     rf"|\b(?P<word>(?:{'|'.join(TENS)})(?:[- ](?:{'|'.join(ONES)}))?|{'|'.join(TEENS)}|(?:a )?hundreds?|(?:a )?thousands?|millions?|billions?|(?:a )?dozens?)\b(?P<wunit>\s(?:%|per ?cent\b))?"
     rf"|\b(?P<share>{'|'.join([*SHARE_WORDS, *GROWTH_WORDS])})\b", re.I)
 RE_YEAR = re.compile(r"(?:19|20)\d\d")
+# "2000 invoices" is a count, "the 2024 results" and "in 2024 sales rose" are years.
+RE_COUNTED = re.compile(r"\s(?:new |more )?(?!(?:was|is|has|brings|sees|starts|begins|ends)\b)(?:people|staff|[a-z]+s)\b")
+RE_BEFORE_YEAR = re.compile(rf"\b(?:in|since|the|our|their|its|this|during|until|early|late|mid|(?-i:By)|{MONTH})\s$", re.I)
+SHORT_FORMS = {"k": 1e3, "m": 1e6, "bn": 1e9, "lakh": 1e5, "lakhs": 1e5, "crore": 1e7, "crores": 1e7}
+RE_SHORT_FORM = re.compile(r"\s?([kK]|M|bn|lakhs?|crores?)\b")
+
+
+def is_year(text, m):
+    """A number such as 2024 that no counted thing follows."""
+    if not RE_YEAR.fullmatch(m["num"]):
+        return False
+    return not RE_COUNTED.match(text[m.end():m.end() + 30]) or bool(RE_BEFORE_YEAR.search(text[max(0, m.start() - 12):m.start()]))
+
+
+def short_form(m):
+    """The k of 40k or the lakh of 3 lakh, as it stands in the text. Empty when there is none."""
+    found = None if m["unit"] or not m["num"] else RE_SHORT_FORM.match(m.string[m.end():m.end() + 8])
+    return found.group(0) if found else ""
 
 
 def value_of(m):
     """(number, is a percentage) of a figure in the text. None when it is a word such as "dozens"."""
     if m["num"]:
         try:
-            return proof_sheet.number(m["num"]), bool(m["unit"] and re.search(r"%|cent", m["unit"], re.I))
+            return round(proof_sheet.number(m["num"]) * SHORT_FORMS.get(short_form(m).strip().lower(), 1), 6), bool(m["unit"] and re.search(r"%|cent", m["unit"], re.I))
         except ValueError:
             return None, False
     words = re.split(r"[- ]", m["word"].lower())
@@ -139,9 +164,9 @@ def fits(m, row):
     if m["share"]:
         w = m["share"].lower()
         if w in GROWTH_WORDS:
-            ok = b and a and any(GROWTH_WORDS[w] <= v < GROWTH_WORDS[w] + 1 for v in (a / b, b / a))
+            ok = b and a and any(GROWTH_WORDS[w] <= v < GROWTH_WORDS[w] + 1 for v in ((a / b,) if w[:3] in ("dou", "tri") else (a / b, b / a)))
         else:
-            ok = pct is not None and SHARE_WORDS[w] - 1 <= abs(pct) < SHARE_WORDS[w] + 15
+            ok = pct is not None and SHARE_WORDS[w] - 1 <= abs(pct) < SHARE_WORDS[w] + 15 and (pct < 0 or w[:4] != "halv")
         return "follows from the change" if ok else ""
     v, percent = value_of(m)
     if v is None or a is None:
@@ -150,6 +175,8 @@ def fits(m, row):
         if pct is not None and -100 < pct <= -99.5 and v in (99, 100):
             return "the change" if v == 99 else ""  # something is left, so it is not all gone
         return "the change" if pct is not None and v in (round(abs(pct)), round(abs(pct), 1)) else ""
+    if percent and not re.match(r"[\s-]?points?\b", m.string[m.end():m.end() + 8]):
+        return "before" if v == b else "after" if v == a else ""  # a difference between two percentages is points
     if m["unit"] and not percent:
         return "the ratio" if b and a and any(v in (round(q), round(q, 1)) for q in (a / b, b / a)) else ""
     return "before" if v == b else "after" if v == a else "the difference" if b is not None and v == abs(round(a - b, 6)) else ""
@@ -161,17 +188,20 @@ def figures(text, rows):
         text = rx.sub(lambda m: " " * len(m.group(0)), text)
     out = []
     for m in RE_FIGURE.finditer(text):
-        if m["num"] and not m["unit"] and RE_YEAR.fullmatch(m["num"]):
+        if m["num"] and not m["unit"] and is_year(text, m):
             continue
         hits = [(r, fits(m, r)) for r in rows or ()]
         if m["num"] and not m["unit"] and re.match(r"[\s-]days?\b", text[m.end():]):
             hits += [(r, "the days counted") for r in rows or () if value_of(m)[0] in r["days"]]
         # The sheet says up, the sentence says only down (or the other way round): the figure does not follow.
         near = re.split(r"[.!?;\n]", text[max(0, m.start() - 40):m.start()])[-1] + " " + re.split(r"[.!?;,\n]", text[m.end():m.end() + 25])[0]
+        sign = re.search(r"(?<!\d)[+\u2212-]$", text[max(0, m.start() - 2):m.start()])
         up, down = bool(RE_UP.search(near)), bool(RE_DOWN.search(near))
+        if sign:
+            up, down = sign.group(0) == "+", sign.group(0) != "+"
         wrong = [r for r, how in hits if how in ("the change", "follows from the change") and r["change"] and up != down and up != (r["change"] > 0)]
         hits = sorted((h for h in hits if h[1] and h[0] not in wrong), key=lambda h: h[0]["status"] != "ready")
-        shown = " ".join(m.group(0).split())
+        shown = " ".join((m.group(0) + short_form(m)).split())
         if not hits and wrong:
             out.append((shown, f"the sheet says {'up' if wrong[0]['change'] > 0 else 'down'}: {wrong[0]['name']}", False))
         elif not hits:
@@ -217,11 +247,12 @@ def main(argv=None):
     ap.add_argument("--proof", help="proof sheet with the customer's confirmed numbers")
     ap.add_argument("--consent")
     a = ap.parse_args(argv)
+    short = []
     try:
         text = read_text(a.draft)
         if not text.strip():
             raise ValueError(f"the draft {a.draft} is empty")
-        never = read_never(a.never) if a.never else None
+        never = read_never(a.never, short) if a.never else None
         proof = [proof_sheet.judge(r) for r in proof_sheet.read(a.proof)] if a.proof else None
         consent = json.loads(read_text(a.consent)) if a.consent else None
         if consent is not None and not isinstance(consent, dict):
@@ -239,6 +270,8 @@ def main(argv=None):
         print("names were NOT checked: no list given (--never)")
     else:
         print(f"names checked: {len(never)}")
+        if short:
+            print(f"{len(short)} cell(s) of the list are too short to search for (one or two letters): look for them yourself")
     print(f"consent: {r['consent']}")
     print("publishable" if r["publishable"] else "not publishable")
     return 0 if r["publishable"] else 1

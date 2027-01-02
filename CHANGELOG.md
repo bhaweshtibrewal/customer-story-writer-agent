@@ -2,6 +2,21 @@
 
 All notable changes to Customer Story Writer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.4
+
+- Fixed: `story_check.py` passed figures it never looked at. These are checked now: a figure after a minus sign ("no-shows: -40%"), the
+  second figure of "12-40 calls" and a figure beside a word that only starts like a month ("saved 40 Marketing hours").
+- Fixed: "2000 invoices" was taken for a year and passed. A number like a year is checked now when a counted thing follows it. "In 2024
+  sales rose" and "the 2024 results" stay years.
+- Fixed: "up 15%" passed when the share went from 30% to 45%. That is 15 points.
+- Fixed: "40k calls" passed when the sheet said 40. The short forms of thousand, million, lakh and crore count now.
+- Fixed: "doubled" passed for a number that was cut in half, "halved" for a number that grew.
+- Fixed: a name of two Chinese signs in a list with columns was left out of the search without a word. Cells of one or two letters, such
+  as DE, are still not searched, but the script says how many there are.
+- Fixed: `proof_sheet.py` rounded the customer's own numbers to two decimals, so 0.125 became 0.12 and 0.004 became 0.
+- Fixed: `proof_sheet.py --new` into a folder that does not exist ended in a crash.
+- If you checked a draft with an older version, check it again before you publish.
+
 ## v0.5.3
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.
