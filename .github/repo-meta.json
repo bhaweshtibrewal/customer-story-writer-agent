@@ -1,5 +1,5 @@
 {
-  "description": "Customer Story Writer Agent: AI case study writer, a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It gets a number out of a happy customer, works out the before and after honestly and writes an anonymised case study that waits for the customer's written yes. Apache-2.0.",
+  "description": "Customer Story Writer Agent: AI case study writer, a free, open-source AI agent skill for any AI assistant or agent. It gets a number out of a happy customer, works out the before and after honestly and writes an anonymised case study that waits for the customer's written yes. Apache-2.0.",
   "homepage": "https://bhaweshtibrewal.com/ai-agents/customer-story-writer-agent/",
   "topics": [
     "case-study",
@@ -12,16 +12,13 @@
     "marketing",
     "customer-interview",
     "agent-skills",
-    "claude-skills",
-    "claude-code-skill",
     "open-source",
-    "codex-skills",
-    "chatgpt-skills",
-    "gemini-skills",
-    "cursor-skills",
-    "copilot-skills",
     "ai-agent-skills",
-    "xtarvrse"
+    "xtarvrse",
+    "ai-assistant",
+    "agent-skill",
+    "skill-md",
+    "ai-coding-agent"
   ],
   "social_preview": "assets/social-preview.png"
 }
